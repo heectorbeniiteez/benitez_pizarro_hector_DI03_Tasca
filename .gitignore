@@ -1,0 +1,13 @@
+# NetBeans (projectes Ant)
+**/build/
+**/dist/
+**/nbproject/private/
+**/nbbuild/
+**/nbdist/
+
+# Fitxers generats
+*.class
+
+# Sistema
+Thumbs.db
+.DS_Store
