@@ -7,6 +7,7 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import rellotge.RellotgeDigital;
 
 /**
@@ -41,6 +42,12 @@ public class FormulariProva extends JFrame {
 
         // programa l'alarma per d'aqui a 1 minut
         jButton1.addActionListener(e -> programaAlarma());
+
+        // quan salta l'alarma, capturem l'esdeveniment i mostrem el missatge
+        rellotgeDigital1.addAlarmaListener(evt -> JOptionPane.showMessageDialog(this,
+                evt.getMissatge(),
+                String.format("Alarma de les %02d:%02d", evt.getHora(), evt.getMinut()),
+                JOptionPane.INFORMATION_MESSAGE));
 
         pack();
         setLocationRelativeTo(null);
