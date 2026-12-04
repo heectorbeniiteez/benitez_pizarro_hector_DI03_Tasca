@@ -25,6 +25,9 @@ public class RellotgeDigital extends JLabel implements Serializable {
     // temporitzador que fa avançar el rellotge cada segon
     private transient Timer temporitzador;
 
+    // per no disparar l'alarma a cada segon del minut programat
+    private boolean alarmaDisparada = false;
+
     // Constructor sense arguments, obligatori en un JavaBean
     public RellotgeDigital() {
         // aspecte del rellotge
@@ -36,7 +39,10 @@ public class RellotgeDigital extends JLabel implements Serializable {
 
         // mostrem l'hora de seguida i després es refresca cada segon
         actualitzaHora();
-        temporitzador = new Timer(1000, e -> actualitzaHora());
+        temporitzador = new Timer(1000, e -> {
+            actualitzaHora();
+            comprovaAlarma();
+        });
         temporitzador.start();
     }
 
@@ -50,6 +56,38 @@ public class RellotgeDigital extends JLabel implements Serializable {
             format = DateTimeFormatter.ofPattern("hh:mm:ss a", Locale.ENGLISH);
         }
         setText(ara.format(format));
+    }
+
+    // Mira si toca que soni l'alarma. Nomes ha de saltar una vegada per minut
+    private void comprovaAlarma() {
+        LocalTime ara = LocalTime.now();
+        boolean toca = alarmaActiva
+                && ara.getHour() == horaAlarma
+                && ara.getMinute() == minutAlarma;
+
+        if (toca && !alarmaDisparada) {
+            alarmaDisparada = true;
+            fireAlarmaActivada();
+        } else if (!toca) {
+            alarmaDisparada = false;
+        }
+    }
+
+    // Per apuntar-se i desapuntar-se als avisos de l'alarma
+    public void addAlarmaListener(AlarmaListener l) {
+        listenerList.add(AlarmaListener.class, l);
+    }
+
+    public void removeAlarmaListener(AlarmaListener l) {
+        listenerList.remove(AlarmaListener.class, l);
+    }
+
+    // Crea l'esdeveniment i l'envia a tots els oients
+    private void fireAlarmaActivada() {
+        AlarmaEvent evt = new AlarmaEvent(this, horaAlarma, minutAlarma, missatgeAlarma);
+        for (AlarmaListener l : listenerList.getListeners(AlarmaListener.class)) {
+            l.alarmaActivada(evt);
+        }
     }
 
     public boolean isFormat24Hores() {
