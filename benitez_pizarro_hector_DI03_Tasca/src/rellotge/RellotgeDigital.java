@@ -1,11 +1,14 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package rellotge;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.io.Serializable;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+import javax.swing.Timer;
 
 /**
  * Component rellotge digital amb alarma.
@@ -19,8 +22,34 @@ public class RellotgeDigital extends JLabel implements Serializable {
     private int minutAlarma = 0;
     private String missatgeAlarma = "Alarma!";
 
+    // temporitzador que fa avançar el rellotge cada segon
+    private transient Timer temporitzador;
+
     // Constructor sense arguments, obligatori en un JavaBean
     public RellotgeDigital() {
+        // aspecte del rellotge
+        setHorizontalAlignment(SwingConstants.CENTER);
+        setFont(new Font("Monospaced", Font.BOLD, 32));
+        setOpaque(true);
+        setBackground(Color.BLACK);
+        setForeground(Color.GREEN);
+
+        // mostrem l'hora de seguida i després es refresca cada segon
+        actualitzaHora();
+        temporitzador = new Timer(1000, e -> actualitzaHora());
+        temporitzador.start();
+    }
+
+    // Posa l'hora actual al JLabel segons el format triat
+    private void actualitzaHora() {
+        LocalTime ara = LocalTime.now();
+        DateTimeFormatter format;
+        if (format24Hores) {
+            format = DateTimeFormatter.ofPattern("HH:mm:ss");
+        } else {
+            format = DateTimeFormatter.ofPattern("hh:mm:ss a", Locale.ENGLISH);
+        }
+        setText(ara.format(format));
     }
 
     public boolean isFormat24Hores() {
@@ -30,6 +59,7 @@ public class RellotgeDigital extends JLabel implements Serializable {
     public void setFormat24Hores(boolean format24Hores) {
         boolean anterior = this.format24Hores;
         this.format24Hores = format24Hores;
+        actualitzaHora();
         firePropertyChange("format24Hores", anterior, format24Hores);
     }
 
