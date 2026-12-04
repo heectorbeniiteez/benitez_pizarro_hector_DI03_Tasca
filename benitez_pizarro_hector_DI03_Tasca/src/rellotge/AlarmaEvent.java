@@ -8,7 +8,7 @@ import java.util.EventObject;
 
 /**
  *
- * @author hecto
+ * @author Hèctor Benítez
  */
 public class AlarmaEvent extends EventObject {
     
